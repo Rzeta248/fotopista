@@ -3,6 +3,7 @@ addEventListener('hashchange', () => location.reload());
 (async () => {
   const t = linkToken(), KEY = `fotopista:${t}`;
   let ev, drafts = [], busy = false;
+  const hasCamera = matchMedia('(any-pointer: coarse)').matches; // en una PC el botón de cámara abriría un archivo
   let mine = [];
   try { mine = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* sin almacenamiento */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* modo privado */ } };
@@ -19,7 +20,7 @@ addEventListener('hashchange', () => location.reload());
   }
   if (ev.approve) $('#intro').textContent = 'Tu foto aparece en la pantalla cuando el organizador la aprueba.';
   if (ev.gallery) { $('#gallery').hidden = false; $('#gallery').href = link('galeria', ev.gallery); }
-  if (!ev.accepting) { $('#pick').disabled = true; status('Ahora no se reciben fotos. Volvé a entrar más tarde.'); }
+  if (!ev.accepting) { $('#shoot').disabled = $('#pick').disabled = true; status('Ahora no se reciben fotos. Volvé a entrar más tarde.'); }
   $('#page').hidden = false;
 
   function drawMine() {
@@ -54,9 +55,11 @@ addEventListener('hashchange', () => location.reload());
   function drawDrafts() {
     const n = drafts.length;
     $('#draftBox').hidden = !n;
-    $('#pick').textContent = n ? 'Agregar más fotos' : 'Elegir o sacar fotos';
-    $('#pick').className = n ? '' : 'primary big';
-    $('#pick').disabled = busy || !ev.accepting;
+    $('#shoot').textContent = n ? 'Sacar otra foto' : 'Sacar una foto';
+    $('#pick').textContent = n ? 'Agregar de la galería' : 'Elegir de la galería';
+    $('#shoot').className = n ? '' : `${hasCamera ? 'primary ' : ''}big`;
+    $('#pick').className = n ? '' : `${hasCamera ? '' : 'primary '}big`;
+    $('#shoot').disabled = $('#pick').disabled = busy || !ev.accepting;
     $('#send').disabled = busy;
     $('#send').textContent = n === 1 ? 'Enviar foto' : `Enviar ${n} fotos`;
     $('#drafts').querySelectorAll('textarea, button').forEach((x) => { x.disabled = busy; });
@@ -100,8 +103,12 @@ addEventListener('hashchange', () => location.reload());
     if (failed) status(`${ok ? done + ' ' : ''}No se ${failed === 1 ? 'pudo enviar 1 foto' : `pudieron enviar ${failed} fotos`}: ${lastError}`, true);
     else status(done);
   }
+  // Dos botones: en muchos Android un solo selector abre la galería y no ofrece la cámara.
+  $('#shoot').onclick = () => $('#camera').click();
   $('#pick').onclick = () => $('#file').click();
-  $('#file').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length && !busy) prepare(files); };
+  $('#camera').onchange = $('#file').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length && !busy) prepare(files); };
   $('#send').onclick = run;
+  $('#shoot').hidden = !hasCamera;
+  drawDrafts();
   drawMine();
 })();

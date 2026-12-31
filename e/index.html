@@ -8,9 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Subí tu foto</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/style.css?v=4">
-<script src="../assets/common.js?v=4" defer></script>
-<script src="../assets/guest.js?v=4" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=5">
+<script src="../assets/common.js?v=5" defer></script>
+<script src="../assets/guest.js?v=5" defer></script>
 </head>
 <body>
 <div id="page" hidden>
@@ -18,7 +18,9 @@
   <main class="wrap narrow stack">
     <p id="intro">Tu foto aparece en la pantalla de la fiesta.</p>
     <label class="field">Tu nombre (opcional)<input id="author" maxlength="40" autocomplete="given-name"></label>
-    <button class="primary big" id="pick">Elegir o sacar fotos</button>
+    <button class="primary big" id="shoot">Sacar una foto</button>
+    <button class="big" id="pick">Elegir de la galería</button>
+    <input type="file" id="camera" accept="image/*" capture="environment" hidden>
     <input type="file" id="file" accept="image/*" multiple hidden>
     <section id="draftBox" class="stack" hidden><h2>Antes de enviar</h2><p class="muted">Si querés, escribí una dedicatoria. Sale en la pantalla junto con la foto.</p><div class="stack" id="drafts"></div><button class="primary big" id="send"></button></section>
     <p id="status" role="status"></p>
