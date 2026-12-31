@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://bizapfhhcqnsbixufoec.supabase.co; img-src 'self' blob: data: https://bizapfhhcqnsbixufoec.supabase.co; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galería</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<script src="../assets/common.js?v=3" defer></script>
+<script src="../assets/gallery.js?v=3" defer></script>
+</head>
+<body>
+<main class="wrap stack">
+  <div class="row between"><div><h1 id="name"></h1><p class="muted" id="sub"></p></div><button class="primary" id="zip" hidden>Descargar todas</button></div>
+  <p id="empty" hidden></p>
+  <div class="wall" id="wall"></div>
+</main>
+<dialog id="view" aria-label="Foto ampliada"><img id="big" alt=""><div class="row"><button id="prev">Anterior</button><button id="next">Siguiente</button><button id="save">Descargar</button><button id="close">Cerrar</button></div></dialog>
+</body>
+</html>
