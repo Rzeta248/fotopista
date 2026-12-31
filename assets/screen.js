@@ -36,7 +36,7 @@ addEventListener('hashchange', () => location.reload());
       document.title = $('#name').textContent = ev.name;
       document.body.style.backgroundImage = ev.background ? `url("${photo(ev.background)}")` : '';
       layers.forEach((l) => l.classList.toggle('plain', !!ev.background));
-      if (code !== ev.guest) { code = ev.guest; $('#qrBig').src = $('#qrSmall').src = qr(link('e', code)); }
+      if (code !== ev.guest) { code = ev.guest; $('#qrBig').src = qr(link('e', code)); }
       const ids = new Set(ev.photos.map((p) => p.path));
       if (known) fresh.push(...ev.photos.filter((p) => !known.has(p.path)));
       fresh = fresh.filter((p) => ids.has(p.path));
@@ -55,7 +55,6 @@ addEventListener('hashchange', () => location.reload());
   function frame() {
     const on = !!current;
     $('#wait').hidden = on;
-    $('#corner').hidden = !on || !ev?.accepting;
     if (ev && !on) { $('#qrBig').hidden = !ev.accepting; $('#msg').textContent = ev.accepting ? 'Escaneá el código y subí la primera foto' : 'En un rato empezamos'; }
   }
   function blank() { current = null; layers.forEach((l) => l.classList.remove('on')); }
@@ -77,6 +76,7 @@ addEventListener('hashchange', () => location.reload());
         const l = layers[front ^= 1];
         await new Promise((ok) => { const img = $('img', l); img.onload = img.onerror = ok; img.src = url; });
         $('.blur', l).style.backgroundImage = `url("${url}")`;
+        $('.text span', l).textContent = p.message; l.classList.toggle('said', !!p.message);
         $('.by', l).textContent = p.author; $('.by', l).hidden = !p.author;
         l.classList.add('on'); layers[front ^ 1].classList.remove('on');
         current = p.path;

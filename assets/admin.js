@@ -79,6 +79,7 @@
       grid.replaceChildren(...[...ev.photos].sort((a, b) => order[a.state] - order[b.state]).map((p) => el('div', { className: `photo ${p.state === 'hidden' ? 'off' : ''}` },
         el('img', { loading: 'lazy', src: photo(p.path, true), alt: p.author ? `Foto de ${p.author}` : 'Foto sin nombre' }),
         el('div', { className: 'info' }, el('span', { className: 'small', textContent: (p.author || 'Sin nombre') + ({ pending: ' (por aprobar)', hidden: ' (oculta)' }[p.state] || '') }),
+          p.message ? el('p', { className: 'small said', textContent: p.message }) : null,
           el('div', { className: 'row' },
             el('button', { className: p.state === 'pending' ? 'primary' : '', textContent: { visible: 'Ocultar', hidden: 'Mostrar', pending: 'Aprobar' }[p.state], onclick: act(() => api('PATCH', `/admin/fotos/${p.id}`, { state: p.state === 'visible' ? 'hidden' : 'visible' })) }),
             el('button', { className: 'danger', textContent: 'Borrar', onclick: (e) => confirm('¿Borrar esta foto? No se puede deshacer.') && act(() => api('DELETE', `/admin/fotos/${p.id}`))(e) }))))));

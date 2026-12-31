@@ -2,7 +2,7 @@
 addEventListener('hashchange', () => location.reload());
 (async () => {
   const t = linkToken(), KEY = `fotopista:${t}`;
-  let ev, queue = [], busy = false;
+  let ev, drafts = [], busy = false;
   let mine = [];
   try { mine = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* sin almacenamiento */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* modo privado */ } };
@@ -41,37 +41,67 @@ addEventListener('hashchange', () => location.reload());
     return new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(null); f.readAsDataURL(small); });
   }
   // Con señal floja se corta la subida: reintenta dos veces antes de avisar.
-  async function send(blob, small) {
+  async function send(d) {
     for (let attempt = 0; ; attempt++) {
-      try { return await api('POST', `/invitado/${t}/fotos`, photoForm(blob, { miniatura: small, autor: $('#author').value.trim() })); }
+      try { return await api('POST', `/invitado/${t}/fotos`, photoForm(d.blob, { miniatura: d.small, autor: $('#author').value.trim(), dedicatoria: d.text.value.trim().replace(/\s+/g, ' ') })); }
       catch (e) {
         if (attempt === 2 || !(e.status === 0 || e.status === 400 || e.status >= 500)) throw e;
         await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
       }
     }
   }
-  async function run() {
-    if (busy) return;
-    busy = true; $('#pick').disabled = true; $('#retry').hidden = true;
-    const total = queue.length, failed = [];
-    let ok = 0, lastError = '';
-    for (const file of queue) {
-      status(`Subiendo ${ok + failed.length + 1} de ${total}…`);
-      try {
-        const blob = await shrink(file);
-        const small = await shrink(blob, 480, 0.7);
-        const r = await send(blob, small);
-        mine.unshift({ id: r.id, key: r.key, preview: await thumb(blob).catch(() => null) });
-        store(); drawMine(); ok++;
-      } catch (e) { failed.push(file); lastError = e.message; }
+  // Cada borrador es { blob, small, view, text }: se manda recién cuando la persona toca Enviar.
+  function drawDrafts() {
+    const n = drafts.length;
+    $('#draftBox').hidden = !n;
+    $('#pick').textContent = n ? 'Agregar más fotos' : 'Elegir o sacar fotos';
+    $('#pick').className = n ? '' : 'primary big';
+    $('#pick').disabled = busy || !ev.accepting;
+    $('#send').disabled = busy;
+    $('#send').textContent = n === 1 ? 'Enviar foto' : `Enviar ${n} fotos`;
+    $('#drafts').querySelectorAll('textarea, button').forEach((x) => { x.disabled = busy; });
+  }
+  function addDraft(blob, small) {
+    const d = { blob, small, url: URL.createObjectURL(small) };
+    d.text = el('textarea', { maxLength: 140, rows: 3, placeholder: '¡Felicidades! Los queremos mucho.' });
+    d.view = el('div', { className: 'draft' }, el('img', { src: d.url, alt: 'Foto por enviar' }),
+      el('div', {}, el('label', { className: 'field' }, 'Dedicatoria (opcional)', d.text), el('button', { textContent: 'Quitar foto', onclick: () => { drop(d); status(''); } })));
+    drafts.push(d);
+    $('#drafts').append(d.view);
+  }
+  function drop(d) { drafts = drafts.filter((x) => x !== d); d.view.remove(); URL.revokeObjectURL(d.url); drawDrafts(); }
+
+  async function prepare(files) {
+    let bad = 0, lastError = '';
+    busy = true; drawDrafts();
+    for (const [i, file] of files.entries()) {
+      status(files.length === 1 ? 'Preparando la foto…' : `Preparando ${i + 1} de ${files.length}…`);
+      try { const blob = await shrink(file); addDraft(blob, await shrink(blob, 480, 0.7)); } catch (e) { bad++; lastError = e.message; }
     }
-    queue = failed; busy = false; $('#pick').disabled = false; $('#retry').hidden = !failed.length;
+    busy = false; drawDrafts();
+    status(bad ? lastError : '', !!bad);
+    if (drafts.length) $('#draftBox').scrollIntoView({ block: 'start' });
+  }
+  async function run() {
+    if (busy || !drafts.length) return;
+    busy = true; drawDrafts();
+    const all = [...drafts];
+    let ok = 0, failed = 0, lastError = '';
+    for (const d of all) {
+      status(all.length === 1 ? 'Enviando tu foto…' : `Enviando ${ok + failed + 1} de ${all.length}…`);
+      try {
+        const r = await send(d);
+        mine.unshift({ id: r.id, key: r.key, preview: await thumb(d.blob).catch(() => null) });
+        store(); drawMine(); drop(d); ok++;
+      } catch (e) { failed++; lastError = e.message; }
+    }
+    busy = false; drawDrafts();
     const done = ok === 1 ? 'Listo, recibimos tu foto.' : `Listo, recibimos tus ${ok} fotos.`;
-    if (failed.length) status(`${ok ? done + ' ' : ''}No se ${failed.length === 1 ? 'pudo subir 1 foto' : `pudieron subir ${failed.length} fotos`}: ${lastError}`, true);
+    if (failed) status(`${ok ? done + ' ' : ''}No se ${failed === 1 ? 'pudo enviar 1 foto' : `pudieron enviar ${failed} fotos`}: ${lastError}`, true);
     else status(done);
   }
   $('#pick').onclick = () => $('#file').click();
-  $('#file').onchange = (e) => { queue.push(...e.target.files); e.target.value = ''; if (queue.length) run(); };
-  $('#retry').onclick = run;
+  $('#file').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length && !busy) prepare(files); };
+  $('#send').onclick = run;
   drawMine();
 })();
