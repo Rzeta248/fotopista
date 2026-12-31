@@ -41,6 +41,12 @@ function paint(color) {
   document.documentElement.style.setProperty('--accent', color);
   document.documentElement.style.setProperty('--on-accent', lum > 0.183 ? '#14211f' : '#fff');
 }
+// Aspecto del evento: color solo, o el diseño con flores (que trae su propio dorado).
+function dress(ev) {
+  const flores = ev.theme === 'flores';
+  document.body.classList.toggle('flores', flores);
+  paint(flores ? '#8a5a12' : ev.color);
+}
 const niceDate = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 // Achica la foto y la vuelve a guardar: pesa menos y pierde los datos ocultos (como la ubicación).
 async function shrink(file, max = 1600, quality = 0.8) {

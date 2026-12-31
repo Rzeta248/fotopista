@@ -61,7 +61,7 @@ async function zip(photos, progress) {
   view.onkeydown = (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); };
   try {
     const ev = await api('GET', `/galeria/${t}`);
-    paint(ev.color);
+    dress(ev);
     photos = ev.photos;
     document.title = $('#name').textContent = ev.name;
     $('#sub').textContent = `${photos.length === 1 ? '1 foto' : photos.length + ' fotos'}. Disponibles hasta el ${new Date(ev.expires).toLocaleDateString('es-AR')}.`;

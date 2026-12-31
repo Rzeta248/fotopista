@@ -11,10 +11,10 @@ addEventListener('hashchange', () => location.reload());
 
   try { ev = await api('GET', `/invitado/${t}`); }
   catch (e) { $('#fail').hidden = false; $('#failText').textContent = e.message; return; }
-  paint(ev.color);
+  dress(ev);
   document.title = $('#name').textContent = ev.name;
   $('#date').textContent = niceDate(ev.date);
-  if (ev.background) {
+  if (ev.background && ev.theme !== 'flores') {
     $('.hero').classList.add('pic');
     $('.hero').style.backgroundImage = `linear-gradient(rgb(0 0 0 / .55), rgb(0 0 0 / .55)), url("${photo(ev.background)}")`;
   }

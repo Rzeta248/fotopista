@@ -57,14 +57,18 @@
     const check = (key, title, help) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: ev[key], onchange: async (e) => { await patch({ [key]: e.target.checked }); e.target.checked = ev[key]; } }),
       el('span', {}, el('strong', { textContent: title }), el('span', { className: 'small muted', style: 'display:block', textContent: help })));
     const name = el('input', { value: ev.name, maxLength: 80, required: true }), date = el('input', { type: 'date', value: ev.date, required: true });
+    const theme = el('select', { onchange: () => { colorField.hidden = theme.value === 'flores'; } }, el('option', { value: '', textContent: 'Simple' }), el('option', { value: 'flores', textContent: 'Flores y dorado' }));
+    theme.value = ev.theme || '';
     const color = el('input', { type: 'color', value: ev.color }), seconds = el('input', { type: 'number', min: 3, max: 60, value: ev.seconds, required: true });
+    const colorField = field('Color', color);
+    colorField.hidden = theme.value === 'flores';
     const title = el('h1', { textContent: ev.name });
     const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async (e) => {
       const f = e.target.files[0]; e.target.value = '';
       if (!f) return;
-      try { ev = { ...ev, ...(await api('PUT', url + '/fondo', photoForm(await shrink(f)))) }; noBg.hidden = false; msg.className = ''; msg.textContent = 'Fondo cambiado.'; } catch (err) { fail(msg)(err); }
+      try { ev = { ...ev, ...(await api('PUT', url + '/fondo', photoForm(await shrink(f)))) }; noBg.hidden = false; msg.className = ''; msg.textContent = 'Imagen cambiada.'; } catch (err) { fail(msg)(err); }
     } });
-    const noBg = el('button', { type: 'button', textContent: 'Quitar fondo', hidden: !ev.background, onclick: async () => { try { ev = { ...ev, ...(await api('DELETE', url + '/fondo')) }; noBg.hidden = true; msg.className = ''; msg.textContent = 'Fondo quitado.'; } catch (e) { fail(msg)(e); } } });
+    const noBg = el('button', { type: 'button', textContent: 'Quitar imagen', hidden: !ev.background, onclick: async () => { try { ev = { ...ev, ...(await api('DELETE', url + '/fondo')) }; noBg.hidden = true; msg.className = ''; msg.textContent = 'Imagen quitada.'; } catch (e) { fail(msg)(e); } } });
     const grid = el('div', { className: 'photos' }), summary = el('p', { className: 'muted' });
 
     let last = '';
@@ -98,9 +102,9 @@
             check('accepting', 'Recibir fotos', 'Si lo apagás, la pantalla sigue pero nadie puede subir más.'),
             check('approve', 'Aprobar antes de mostrar', 'Las fotos nuevas esperan tu visto bueno.'),
             check('share_gallery', 'Mostrar la galería a los invitados', 'Agrega el enlace en la página donde suben fotos.')),
-          el('form', { className: 'card stack', onsubmit: async (e) => { e.preventDefault(); await patch({ name: name.value, date: date.value, color: color.value, seconds: Number(seconds.value) }); title.textContent = ev.name; } },
-            el('h2', { textContent: 'Aspecto' }), field('Nombre', name), field('Fecha', date), field('Segundos por foto', seconds), field('Color', color),
-            el('div', { className: 'row' }, el('button', { type: 'button', textContent: 'Elegir imagen de fondo', onclick: () => file.click() }), noBg, file),
+          el('form', { className: 'card stack', onsubmit: async (e) => { e.preventDefault(); await patch({ name: name.value, date: date.value, color: color.value, theme: theme.value, seconds: Number(seconds.value) }); title.textContent = ev.name; } },
+            el('h2', { textContent: 'Aspecto' }), field('Nombre', name), field('Fecha', date), field('Segundos por foto', seconds), field('Diseño', theme), colorField,
+            el('div', { className: 'row' }, el('button', { type: 'button', textContent: 'Elegir imagen del evento', onclick: () => file.click() }), noBg, file),
             el('div', {}, el('button', { className: 'primary', textContent: 'Guardar cambios' }))))),
       el('section', { className: 'stack' }, el('div', {}, el('h2', { textContent: 'Fotos' }), summary), grid),
       el('section', { className: 'card stack' }, el('h2', { textContent: 'Borrar evento' }),

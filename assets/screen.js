@@ -32,9 +32,15 @@ addEventListener('hashchange', () => location.reload());
       const got = await api('GET', `/pantalla/${t}${ev ? `?v=${ev.v}` : ''}`);
       if (got.same) { if (!current && photos.length) next(); preload(); return; }
       ev = got;
-      paint(ev.color);
+      dress(ev);
       document.title = $('#name').textContent = ev.name;
-      document.body.style.backgroundImage = ev.background ? `url("${photo(ev.background)}")` : '';
+      const flores = ev.theme === 'flores', bg = ev.background ? photo(ev.background) : '';
+      document.body.style.backgroundImage = bg && !flores ? `url("${bg}")` : '';
+      // Con flores, la imagen del evento va entera en la espera: detrás de las fotos taparía su texto.
+      $('#invite').hidden = !(bg && flores);
+      if (bg && flores && $('#invite').src !== bg) $('#invite').src = bg;
+      $('#wait').classList.toggle('card', !!bg && flores);
+      $('#foot').textContent = ev.name;
       layers.forEach((l) => l.classList.toggle('plain', !!ev.background));
       if (code !== ev.guest) { code = ev.guest; $('#qrBig').src = qr(link('e', code)); }
       const ids = new Set(ev.photos.map((p) => p.path));
@@ -55,6 +61,8 @@ addEventListener('hashchange', () => location.reload());
   function frame() {
     const on = !!current;
     $('#wait').hidden = on;
+    $('#foot').hidden = !on;
+    document.body.classList.toggle('inviting', !on && $('#wait').classList.contains('card')); // la invitación ya trae sus flores
     if (ev && !on) { $('#qrBig').hidden = !ev.accepting; $('#msg').textContent = ev.accepting ? 'Escaneá el código y subí la primera foto' : 'En un rato empezamos'; }
   }
   function blank() { current = null; layers.forEach((l) => l.classList.remove('on')); }
@@ -75,6 +83,8 @@ addEventListener('hashchange', () => location.reload());
         if (p.path === current) break;
         const l = layers[front ^= 1];
         await new Promise((ok) => { const img = $('img', l); img.onload = img.onerror = ok; img.src = url; });
+        const img = $('img', l);
+        l.style.setProperty('--r', (img.naturalWidth / img.naturalHeight) || 1);
         $('.blur', l).style.backgroundImage = `url("${url}")`;
         $('.text span', l).textContent = p.message; l.classList.toggle('said', !!p.message);
         $('.by', l).textContent = p.author; $('.by', l).hidden = !p.author;

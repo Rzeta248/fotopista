@@ -24,7 +24,7 @@ button:disabled { opacity: .55; cursor: default; }
 .big { width: 100%; min-height: 64px; font-size: 1.2rem; border-radius: 14px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 label.field { display: grid; gap: 5px; font-weight: 600; font-size: .94rem; }
-textarea, input:not([type=checkbox]):not([type=color]):not([type=file]) { font: inherit; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #93a19d; border-radius: 10px; background: #fff; color: var(--ink); }
+select, textarea, input:not([type=checkbox]):not([type=color]):not([type=file]) { font: inherit; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #93a19d; border-radius: 10px; background: #fff; color: var(--ink); }
 input[type=color] { width: 64px; height: 44px; padding: 3px; border: 1px solid #93a19d; border-radius: 10px; background: #fff; }
 label.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 label.check input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--accent); flex: none; }
@@ -75,3 +75,20 @@ dialog .row { padding: 12px 16px; justify-content: center; }
 .poster h1 { font-size: clamp(2.2rem, 8vw, 4rem); }
 .poster img { width: min(70vw, 420px); }
 @media print { .no-print { display: none !important; } }
+
+/* diseño con flores: las imágenes tienen el borde pensado para este crema (#faefe4) */
+.flores { --bg: #faefe4; --ink: #4a3210; --muted: #75592e; --line: #e2cda6; background: var(--bg); }
+.flores h1, .flores h2 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0; }
+.flores.screen::before, .flores.screen::after, .flores .hero::before, .flores .hero::after, .flores .poster::before, .flores .poster::after { content: ""; position: absolute; background: no-repeat 0 0 / 100% auto; pointer-events: none; }
+.flores.screen::before, .flores .hero::before, .flores .poster::before { top: 0; left: 0; aspect-ratio: 440 / 374; background-image: url("flores-a.webp"); }
+.flores.screen::after, .flores .hero::after, .flores .poster::after { bottom: 0; right: 0; aspect-ratio: 439 / 372; background-image: url("flores-b.webp"); }
+.flores.screen::before, .flores.screen::after { position: fixed; width: min(46vh, 42vw); }
+.flores.inviting::before, .flores.inviting::after { display: none; }
+.flores .hero { position: relative; overflow: hidden; background: var(--bg); color: #7a4f0f; text-align: center; padding: 112px 20px 96px; }
+.flores .hero > div { position: relative; z-index: 1; }
+.flores .hero::before, .flores .hero::after { width: 158px; }
+.flores .hero h1::after, .flores .poster h1::after { content: ""; display: block; width: 180px; aspect-ratio: 292 / 52; margin: 14px auto 0; background: url("adorno.webp") center / contain no-repeat; }
+.flores .poster { position: relative; overflow: hidden; background: var(--bg); color: #7a4f0f; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.flores .poster > * { position: relative; z-index: 1; }
+.flores .poster::before, .flores .poster::after { width: min(42vw, 330px); }
+.flores .poster img { background: #fff; border: 3px solid #b8862b; border-radius: 16px; }

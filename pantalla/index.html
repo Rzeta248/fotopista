@@ -8,10 +8,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pantalla</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../assets/style.css?v=5">
-<script src="../assets/qrcode.js?v=5" defer></script>
-<script src="../assets/common.js?v=5" defer></script>
-<script src="../assets/screen.js?v=5" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=6">
+<script src="../assets/qrcode.js?v=6" defer></script>
+<script src="../assets/common.js?v=6" defer></script>
+<script src="../assets/screen.js?v=6" defer></script>
 </head>
 <body class="screen">
 <style>
@@ -26,14 +26,32 @@
   .said .by { position: static; justify-self: center; background: none; padding: .6vh 0 0; font-size: .7em; font-weight: 600; max-width: 100%; }
   .said.plain .text { background: rgb(0 0 0 / .6); border-radius: 1.6vh; padding: 0 2vw; }
   .by { position: absolute; left: 3vw; bottom: 3vh; font-size: 3.4vh; font-weight: 700; background: rgb(0 0 0 / .65); padding: 1vh 2vh; border-radius: 1.2vh; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wait { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 3vh; text-align: center; padding: 4vh; background: rgb(8 16 15 / .55); }
-  .wait h1 { font-size: 9vh; } .wait p { font-size: 4vh; font-weight: 600; } .wait img { width: 44vh; border-radius: 2vh; }
+  .wait { position: fixed; inset: 0; display: grid; place-content: center; padding: 4vh; text-align: center; background: rgb(8 16 15 / .55); }
+  .wait h1 { font-size: 9vh; } .wait p { font-size: 4vh; font-weight: 600; } .wait .ask { display: grid; justify-items: center; gap: 3vh; } #qrBig { width: 44vh; border-radius: 2vh; } #foot { display: none; }
+  /* diseño con flores: la foto va entera, con marco dorado, y las flores quedan por detrás */
+  .flores.screen { background: #faefe4; color: #4a3210; font-family: Georgia, "Times New Roman", serif; }
+  .flores .slide, .flores .wait { z-index: 1; }
+  .flores .slide { --h: 80vh; display: grid; place-content: center; justify-items: center; gap: 3vh; padding-bottom: 7vh; }
+  .flores .slide.said { --h: 65vh; }
+  .flores .slide .blur { display: none; }
+  .flores .slide img { position: static; width: min(74vw, var(--h) * var(--r, 1)); height: auto; aspect-ratio: var(--r, 1); border: .5vh solid #fffaf3; outline: .45vh solid #b8862b; box-shadow: 0 1.2vh 3.5vh rgb(90 60 15 / .3); }
+  .flores .slide .text { position: static; display: grid; justify-items: center; gap: .6vh; max-width: 66vw; padding: 0; background: none; text-shadow: none; font-size: min(4vh, 5vw); font-weight: 400; font-style: italic; }
+  .flores .slide .by { position: static; background: none; padding: 0; max-width: 100%; color: #7a4f0f; font-size: 3vh; font-style: normal; font-weight: 700; }
+  .flores #foot { display: block; position: fixed; z-index: 2; left: 0; right: 0; bottom: 2.2vh; text-align: center; color: #7a4f0f; font-size: 2.8vh; letter-spacing: .04em; }
+  .flores .wait { background: none; }
+  .flores .wait h1 { color: #8a5a12; font-weight: 700; max-width: 70vw; }
+  .flores .wait #qrBig { background: #fff; border: .45vh solid #b8862b; }
+  .flores .wait.card { border: 0; border-radius: 0; grid-template-columns: auto 38vh; align-content: center; align-items: center; gap: 5vh; }
+  .flores .wait.card #invite { width: min(64vw, 126vh); border: .45vh solid #b8862b; border-radius: 1.5vh; }
+  .flores .wait.card h1 { display: none; } .flores .wait.card #qrBig { width: 100%; } .flores .wait.card p { font-size: 3.6vh; }
+  @media (max-aspect-ratio: 1/1) { .flores .slide { --h: 62vh; } .flores .slide.said { --h: 52vh; } .flores .slide img { width: min(86vw, var(--h) * var(--r, 1)); } .flores .slide .text { max-width: 86vw; } .flores .wait.card { grid-template-columns: auto; justify-items: center; } .flores .wait.card #invite { width: 90vw; } .flores .wait.card .ask { width: 38vh; } }
   #full { position: fixed; top: 20px; right: 20px; transition: opacity .3s; } .idle #full { opacity: 0; pointer-events: none; } .idle { cursor: none; }
   @media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
 </style>
 <div class="slide" id="a"><div class="blur"></div><img alt=""><div class="text"><span></span><div class="by"></div></div></div>
 <div class="slide" id="b"><div class="blur"></div><img alt=""><div class="text"><span></span><div class="by"></div></div></div>
-<div class="wait" id="wait"><h1 id="name"></h1><img id="qrBig" alt="Código QR para subir fotos" hidden><p id="msg">Cargando…</p></div>
+<p id="foot" hidden></p>
+<div class="wait" id="wait"><img id="invite" alt="" hidden><div class="ask"><h1 id="name"></h1><img id="qrBig" alt="Código QR para subir fotos" hidden><p id="msg">Cargando…</p></div></div>
 <button id="full">Pantalla completa</button>
 </body>
 </html>
